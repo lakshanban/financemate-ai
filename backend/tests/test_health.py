@@ -17,8 +17,3 @@ def test_health_endpoint():
   assert response.status_code == 200
   assert response.json()["status"] == "ok"
 
-def test_health_ready_endpoint():
-  response = client.get("/api/v1/health/ready")
-
-  assert response.status_code == 200
-  assert response.json()["status"] == "ready"

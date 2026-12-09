@@ -1,8 +1,23 @@
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from app.api.v1.router import api_router
 from app.core.config import settings
+from app.integrations.mongodb.client import create_mongodb_client
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    mongodb_client = create_mongodb_client()
+
+    app.state.mongodb_client = mongodb_client
+    app.state.mongodb_database = mongodb_client[
+        settings.MONGODB_DATABASE
+    ]
+
+    yield
+
+    await mongodb_client.close()
 
 
 app = FastAPI(
@@ -10,6 +25,7 @@ app = FastAPI(
     description="Personal Financial Intelligence Platform powered by AI",
     version="0.1.0",
     debug=settings.DEBUG,
+    lifespan=lifespan
 )
 
 
