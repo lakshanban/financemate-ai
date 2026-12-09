@@ -21,6 +21,7 @@ class Settings(BaseSettings):
   QDRANT_URL: str = "http://localhost:6333"
   QDRANT_API_KEY: str | None = None
   QDRANT_COLLECTION: str = "financial_documents"
+  QDRANT_VECTOR_SIZE: int = 3072
 
   # File storage
   STORAGE_DIR: str = "storage"
