@@ -10,6 +10,9 @@ from app.integrations.qdrant.collections import (
    ensure_financial_documents_collection
 )
 
+from app.integrations.google.client import create_gemini_client
+from app.integrations.google.service import GeminiService
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     mongodb_client = create_mongodb_client()
@@ -24,10 +27,20 @@ async def lifespan(app: FastAPI):
 
     try:
        await ensure_financial_documents_collection(qdrant_client)
+
+       if settings.GEMINI_API_KEY:
+            gemini_client = create_gemini_client()
+            app.state.gemini_client = gemini_client.aio
+            app.state.gemini_service = GeminiService(gemini_client)
+       else:
+            app.state.gemini_client = None
+            app.state.gemini_service = None
        
        yield
 
     finally:
+       if gemini_client is not None:
+        await gemini_client.aio.aclose()
        await mongodb_client.close()
        await qdrant_client.close()
 
